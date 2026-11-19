@@ -1,0 +1,20 @@
+{
+  "name": "memory-records-free-source",
+  "version": "0.0.0",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "android:prepare": "pnpm --filter @workspace/memory-records run android:prepare",
+    "android:check": "pnpm --filter @workspace/memory-records run android:check",
+    "typecheck": "pnpm --filter @workspace/memory-records run typecheck",
+    "test": "pnpm --filter @workspace/memory-records run test:free-edition && pnpm --filter @workspace/memory-records run test:android-build && pnpm --filter @workspace/memory-records run test:edit-draft && pnpm --filter @workspace/memory-records run test:complete-backup && pnpm --filter @workspace/memory-records run test:local-snapshots"
+  },
+  "private": true,
+  "devDependencies": {
+    "typescript": "~5.9.2",
+    "prettier": "^3.8.1"
+  },
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
