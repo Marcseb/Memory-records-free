@@ -54,8 +54,8 @@ development computer.
 |---|---|
 | App name | Memory Records Free |
 | Android package | `app.memoryrecords.free` |
-| Source version | `1.0.9` |
-| Android version code | `2` |
+| Source version | `1.0.10` |
+| Android version code | `3` |
 | License | GPL-3.0-only |
 
 Developer prerequisites: Node.js 24, pnpm 11.28.5, and Android Studio with

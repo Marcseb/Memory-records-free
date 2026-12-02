@@ -868,7 +868,133 @@ export default function RecordDetailScreen() {
                 </Pressable>)}
             </View>
 
-            
+            {isEditing ? (<>
+                <TextInput ref={editInputRef} style={s.noteInput} value={editedNote} onChangeText={setEditedNote} multiline autoFocus scrollEnabled={false} placeholder="Write your note here…" placeholderTextColor={colors.mutedForeground}/>
+
+                
+                <View style={s.tagReorderBox}>
+                  {editedTags.length > 0 && (<>
+                      <View style={s.tagReorderHeader}>
+                        <Feather name="folder" size={13} color={colors.mutedForeground}/>
+                        <Text style={s.tagReorderLabel}>Folder tag</Text>
+                        <Text style={s.tagReorderHint}>Tap to promote · × to remove</Text>
+                      </View>
+                      <View style={s.tagReorderRow}>
+                        {editedTags.map((tag, index) => {
+                    const isPrimary = index === 0;
+                    return (<View key={tag} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                              <Pressable style={[s.tagReorderChip, isPrimary && s.tagReorderChipPrimary]} onPress={() => handlePromoteTag(tag)} disabled={isPrimary}>
+                                <View style={[s.tagRankBadge, isPrimary && s.tagRankBadgePrimary]}>
+                                  <Text style={[s.tagRankBadgeText, isPrimary && s.tagRankBadgeTextPrimary]}>
+                                    {index + 1}
+                                  </Text>
+                                </View>
+                                <Text style={[s.tagReorderChipText, isPrimary && s.tagReorderChipTextPrimary]}>
+                                  #{tag}
+                                </Text>
+                                {isPrimary && (<Feather name="folder" size={12} color={colors.primary}/>)}
+                              </Pressable>
+                              <Pressable hitSlop={8} onPress={() => {
+                            if (Platform.OS !== "web")
+                                Haptics.selectionAsync();
+                            setEditedTags((prev) => prev.filter((t) => t !== tag));
+                        }} style={{ padding: 2 }}>
+                                <Feather name="x" size={14} color={colors.mutedForeground}/>
+                              </Pressable>
+                            </View>);
+                })}
+                      </View>
+                    </>)}
+                  
+                  {knownTags.filter((t) => !editedTags.includes(t)).length > 0 && (<View style={{ gap: 6, marginTop: editedTags.length > 0 ? 10 : 0 }}>
+                      <Text style={{ fontSize: 11, fontFamily: "Inter_500Medium", color: colors.mutedForeground }}>
+                        Add tag:
+                      </Text>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                        {knownTags.filter((t) => !editedTags.includes(t)).map((tag) => (<Pressable key={tag} onPress={() => {
+                        if (Platform.OS !== "web")
+                            Haptics.selectionAsync();
+                        setEditedTags((prev) => [...prev, tag]);
+                    }} style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                        backgroundColor: colors.surface,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                    }}>
+                            <Feather name="plus" size={12} color={colors.mutedForeground}/>
+                            <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.foreground }}>
+                              #{tag}
+                            </Text>
+                          </Pressable>))}
+                      </View>
+                    </View>)}
+                </View>
+
+                
+                <View style={{ gap: 6 }}>
+                  <Text style={s.tagReorderLabel}>Emotion</Text>
+                  <EmotionPicker value={editedEmotion} onChange={setEditedEmotion}/>
+                </View>
+
+                
+                <View style={s.yearStepperRow}>
+                  <Feather name="clock" size={13} color={colors.mutedForeground} style={{ marginTop: 1 }}/>
+                  <Text style={s.yearStepperLabel}>Memory year</Text>
+                  <View style={s.yearStepperControls}>
+                    <Pressable style={s.yearStepperBtn} onPress={() => {
+                if (Platform.OS !== "web")
+                    Haptics.selectionAsync();
+                setEditedYear((y) => y !== undefined ? Math.max(1900, y - 1) : currentYear - 1);
+            }}>
+                      <Feather name="minus" size={14} color={colors.foreground}/>
+                    </Pressable>
+                    {yearInputActive ? (<TextInput ref={yearInputRef} style={s.yearInputField} value={yearInputText} onChangeText={setYearInputText} keyboardType="number-pad" maxLength={4} returnKeyType="done" onSubmitEditing={commitYearInput} onBlur={commitYearInput} autoFocus/>) : (<Pressable onPress={() => {
+                    setYearInputText(editedYear ? String(editedYear) : "");
+                    setYearInputActive(true);
+                    setTimeout(() => yearInputRef.current?.focus(), 50);
+                }} hitSlop={6}>
+                        <Text style={[s.yearStepperValue, editedYear === undefined && s.yearStepperValueEmpty]}>
+                          {editedYear !== undefined ? String(editedYear) : "—"}
+                        </Text>
+                      </Pressable>)}
+                    <Pressable style={s.yearStepperBtn} onPress={() => {
+                if (Platform.OS !== "web")
+                    Haptics.selectionAsync();
+                setEditedYear((y) => y !== undefined ? Math.min(currentYear, y + 1) : currentYear);
+            }}>
+                      <Feather name="plus" size={14} color={colors.foreground}/>
+                    </Pressable>
+                  </View>
+                  {editedYear !== undefined && (<Pressable onPress={() => {
+                    if (Platform.OS !== "web")
+                        Haptics.selectionAsync();
+                    setEditedYear(undefined);
+                }} hitSlop={8}>
+                      <Feather name="x" size={14} color={colors.mutedForeground}/>
+                    </Pressable>)}
+                </View>
+
+                
+                
+                <View style={s.editActions}>
+                  <Pressable style={s.editCancelInline} onPress={handleCancelEdit}>
+                    <Text style={s.editCancelInlineText}>Cancel</Text>
+                  </Pressable>
+                  <Pressable style={s.editSaveInline} onPress={handleSaveEdit} disabled={saving}>
+                    <Text style={s.editSaveInlineText}>
+                      {saving ? "Saving…" : "Save"}
+                    </Text>
+                  </Pressable>
+                </View>
+              </>) : (<>
+                <Text style={s.noteText}>{record.note || "No note added."}</Text>
+                
+              </>)}
           </View>
 
           

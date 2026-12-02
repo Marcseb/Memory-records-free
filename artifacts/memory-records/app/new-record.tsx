@@ -884,7 +884,189 @@ export default function NewRecordScreen() {
         </View>) : null}
 
       
-      
+      {!showContent ? (<View style={s.modePickerContainer}>
+          <Text style={s.modePickerLabel}>What would you like to record?</Text>
+          <View style={s.modePicker}>
+            <Pressable style={s.modeBtn} onPress={handleGalleryPick}>
+              <Feather name="image" size={32} color={colors.primary}/>
+              <Text style={s.modeBtnText}>Photo</Text>
+              <Text style={s.modeBtnSub}>Pick from gallery{"\n"}+ add a note</Text>
+            </Pressable>
+            <Pressable style={s.modeBtn} onPress={handleVideoPick}>
+              <Feather name="video" size={32} color={colors.primary}/>
+              <Text style={s.modeBtnText}>Video</Text>
+              <Text style={s.modeBtnSub}>Pick a clip{"\n"}+ add a note</Text>
+            </Pressable>
+            <Pressable style={s.modeBtn} onPress={handleNoteMode}>
+              <Feather name="file-text" size={32} color={colors.primary}/>
+              <Text style={s.modeBtnText}>Note</Text>
+              <Text style={s.modeBtnSub}>Text or voice{"\n"}without media</Text>
+            </Pressable>
+          </View>
+        </View>) : (<KeyboardAwareScrollView style={s.scroll} contentContainerStyle={{
+                paddingBottom: Platform.OS === "web" ? 100 : insets.bottom + 80,
+            }}>
+          
+          {mode === "photo" && (<View style={s.section}>
+              <Text style={s.sectionLabel}>{video ? "Video" : "Photo"}</Text>
+              {photo ? (<View style={{ gap: 10 }}>
+                  <Image source={{ uri: photo.uri }} style={s.photoPreview} contentFit="cover"/>
+                  <Pressable style={s.changePhotoBtn} onPress={handleGalleryPick}>
+                    <Feather name="refresh-cw" size={16} color={colors.mutedForeground}/>
+                    <Text style={s.changeBtnText}>Change photo</Text>
+                  </Pressable>
+                </View>) : video ? (<View style={{ gap: 10 }}>
+                  {videoLoading ? (<View style={[s.photoPreview, { alignItems: "center", justifyContent: "center", backgroundColor: colors.surface }]}>
+                      <ActivityIndicator color={colors.primary}/>
+                    </View>) : video.thumbnailUri ? (<View>
+                      <Image source={{ uri: video.thumbnailUri }} style={s.photoPreview} contentFit="cover"/>
+                      <View style={s.videoPlayOverlay}>
+                        <Feather name="play-circle" size={48} color="rgba(255,255,255,0.9)"/>
+                      </View>
+                    </View>) : (<View style={[s.photoPreview, { alignItems: "center", justifyContent: "center", backgroundColor: colors.surface }]}>
+                      <Feather name="video" size={40} color={colors.mutedForeground}/>
+                    </View>)}
+                  <Pressable style={s.changePhotoBtn} onPress={handleVideoPick}>
+                    <Feather name="refresh-cw" size={16} color={colors.mutedForeground}/>
+                    <Text style={s.changeBtnText}>Change video</Text>
+                  </Pressable>
+                </View>) : null}
+            </View>)}
+
+          
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Date</Text>
+            {hasExifDate ? (<View style={s.metaBox}>
+                <View style={s.metaRow}>
+                  <Feather name="calendar" size={14} color={colors.primary}/>
+                  <Text style={s.metaText}>
+                    Photo taken: <Text style={s.metaHighlight}>{photo?.date}</Text>
+                  </Text>
+                </View>
+              </View>) : hasVideoDate ? (<View style={s.metaBox}>
+                <View style={s.metaRow}>
+                  <Feather name="video" size={14} color={colors.primary}/>
+                  <Text style={s.metaText}>
+                    Video recorded: <Text style={s.metaHighlight}>{video?.date}</Text>
+                  </Text>
+                </View>
+              </View>) : (<View style={{ gap: 8 }}>
+                {mode === "photo" && (<View style={s.warningBox}>
+                    <Ionicons name="information-circle-outline" size={16} color={colors.accent}/>
+                    <Text style={s.warningText}>
+                      {video ? "No date metadata found for this video." : "No date metadata found in this photo."} Enter the date manually.
+                    </Text>
+                  </View>)}
+                <TextInput style={s.dateInput} value={manualDate} onChangeText={setManualDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.mutedForeground} keyboardType="numbers-and-punctuation"/>
+              </View>)}
+            {photo?.lat != null && photo?.lng != null ? (<View style={s.metaBox}>
+                <View style={s.metaRow}>
+                  <Feather name="map-pin" size={14} color={colors.primary}/>
+                  <Text style={s.metaText}>
+                    GPS: <Text style={s.metaHighlight}>{photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}</Text>
+                  </Text>
+                </View>
+              </View>) : null}
+
+            
+            <View style={s.yearStepperRow}>
+              <Feather name="clock" size={13} color={colors.mutedForeground} style={{ marginTop: 1 }}/>
+              <Text style={s.yearStepperLabel}>Memory year</Text>
+              <View style={s.yearStepperControls}>
+                <Pressable style={s.yearStepperBtn} onPress={() => {
+                if (Platform.OS !== "web")
+                    Haptics.selectionAsync();
+                setContextYear((y) => y !== undefined ? Math.max(1900, y - 1) : currentYear - 1);
+            }}>
+                  <Feather name="minus" size={14} color={colors.foreground}/>
+                </Pressable>
+                {yearInputActive ? (<TextInput ref={yearInputRef} style={s.yearInputField} value={yearInputText} onChangeText={setYearInputText} keyboardType="number-pad" maxLength={4} returnKeyType="done" onSubmitEditing={commitYearInput} onBlur={commitYearInput} autoFocus/>) : (<Pressable onPress={() => {
+                    setYearInputText(contextYear ? String(contextYear) : "");
+                    setYearInputActive(true);
+                    setTimeout(() => yearInputRef.current?.focus(), 50);
+                }} hitSlop={6}>
+                    <Text style={[s.yearStepperValue, !contextYear && s.yearStepperValueEmpty]}>
+                      {contextYear ? String(contextYear) : "—"}
+                    </Text>
+                  </Pressable>)}
+                <Pressable style={s.yearStepperBtn} onPress={() => {
+                if (Platform.OS !== "web")
+                    Haptics.selectionAsync();
+                setContextYear((y) => y !== undefined ? Math.min(currentYear, y + 1) : currentYear);
+            }}>
+                  <Feather name="plus" size={14} color={colors.foreground}/>
+                </Pressable>
+              </View>
+              {contextYear !== undefined && (<Pressable onPress={() => {
+                    if (Platform.OS !== "web")
+                        Haptics.selectionAsync();
+                    setContextYear(undefined);
+                }} hitSlop={8}>
+                  <Feather name="x" size={14} color={colors.mutedForeground}/>
+                </Pressable>)}
+            </View>
+          </View>
+
+          
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Tags (optional)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.tagRow}>
+              {knownTags.map((tag) => {
+                const orderIndex = selectedTags.indexOf(tag);
+                const isSelected = orderIndex !== -1;
+                return (<Pressable key={tag} style={[s.tagChip, isSelected && s.tagChipActive]} onPress={() => handleSelectTag(tag)}>
+                    {isSelected && (<View style={s.tagOrderBadge}>
+                        <Text style={s.tagOrderBadgeText}>{orderIndex + 1}</Text>
+                      </View>)}
+                    <Text style={[s.tagChipText, isSelected && s.tagChipTextActive]}>
+                      #{tag}
+                    </Text>
+                  </Pressable>);
+            })}
+              {!showNewTagInput && (<Pressable style={s.addTagBtn} onPress={handleNewTagOpen}>
+                  <Feather name="plus" size={13} color={colors.mutedForeground}/>
+                  <Text style={s.addTagBtnText}>New tag</Text>
+                </Pressable>)}
+            </ScrollView>
+            {showNewTagInput && (<View style={s.newTagRow}>
+                <TextInput ref={newTagRef} style={s.newTagInput} value={newTagDraft} onChangeText={setNewTagDraft} placeholder="travel, family, work…" placeholderTextColor={colors.mutedForeground} autoCapitalize="none" returnKeyType="done" onSubmitEditing={handleNewTagConfirm} maxLength={30}/>
+                <Pressable style={s.newTagConfirm} onPress={handleNewTagConfirm}>
+                  <Text style={s.newTagConfirmText}>Add</Text>
+                </Pressable>
+              </View>)}
+            {selectedTags.length > 0 && (<View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Feather name="info" size={12} color={colors.mutedForeground}/>
+                <Text style={{ fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground }}>
+                  Filename uses first tag: <Text style={{ fontFamily: "Inter_500Medium" }}>{selectedTags[0]}</Text>
+                  {selectedTags.length > 1 && `  ·  all tags saved in note`}
+                </Text>
+              </View>)}
+          </View>
+
+          
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Emotion (optional)</Text>
+            <EmotionPicker value={selectedEmotion} onChange={setSelectedEmotion}/>
+          </View>
+
+          
+          
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Note</Text>
+            <View style={s.noteContainer}>
+              <TextInput style={s.noteInput} value={note} onChangeText={setNote} placeholder={getNotePlaceholder(settings.voiceLanguage)} placeholderTextColor={colors.mutedForeground} multiline maxLength={2000}/>
+              <View style={s.noteToolbar}>
+                <Pressable style={s.voiceBtn} onPress={handleVoiceOpen}>
+                  <Feather name="mic" size={14} color={colors.primary}/>
+                  <Text style={s.voiceBtnText}>Dictate</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+
+          
+          
+        </KeyboardAwareScrollView>)}
 
       
     </View>);

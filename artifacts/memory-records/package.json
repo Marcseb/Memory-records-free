@@ -11,6 +11,7 @@
     "android:check": "node scripts/prepare-android.cjs --check",
     "test:android-build": "node --test scripts/android-build.test.cjs",
     "test:free-edition": "node --test scripts/free-edition.test.cjs",
+    "test:core-screens": "node --test scripts/core-screens.test.cjs",
     "test:local-snapshots": "node --experimental-vm-modules --test scripts/local-snapshots.test.cjs",
     "test:complete-backup": "node --experimental-vm-modules --test scripts/complete-backup.test.cjs",
     "test:edit-draft": "node --test scripts/edit-draft.test.cjs"

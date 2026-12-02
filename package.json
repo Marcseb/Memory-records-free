@@ -6,7 +6,7 @@
     "android:prepare": "pnpm --filter @workspace/memory-records run android:prepare",
     "android:check": "pnpm --filter @workspace/memory-records run android:check",
     "typecheck": "pnpm --filter @workspace/memory-records run typecheck",
-    "test": "pnpm --filter @workspace/memory-records run test:free-edition && pnpm --filter @workspace/memory-records run test:android-build && pnpm --filter @workspace/memory-records run test:edit-draft && pnpm --filter @workspace/memory-records run test:complete-backup && pnpm --filter @workspace/memory-records run test:local-snapshots"
+    "test": "pnpm --filter @workspace/memory-records run test:core-screens && pnpm --filter @workspace/memory-records run test:free-edition && pnpm --filter @workspace/memory-records run test:android-build && pnpm --filter @workspace/memory-records run test:edit-draft && pnpm --filter @workspace/memory-records run test:complete-backup && pnpm --filter @workspace/memory-records run test:local-snapshots"
   },
   "private": true,
   "devDependencies": {

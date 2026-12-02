@@ -1,7 +1,11 @@
 # Memory Records Free — Android build guide
 
 This guide builds `app.memoryrecords.free`. The current source version is
-`1.0.9`, Android version code `2`.
+`1.0.10`, Android version code `3`.
+
+This maintenance release restores the Photo / Video / Note chooser and the
+note editor, including viewing and editing saved notes. Rebuild the signed APK
+from these sources; an existing 1.0.9 APK does not change when source is updated.
 
 ## Prepare the source
 
